@@ -143,7 +143,7 @@ El agrupamiento utiliza **nueve variables acústicas** imputadas y estandarizada
 
 **Caracterización de los cuatro perfiles**
 
-![Mapa de calor de centroides acústicos](images/centroides.png)
+![Mapa de calor de centroides acústicos](images/modelo_segmentacion/heatmap_centroides.png)
 
 | Cluster | Canciones | Participación | Caracterización exploratoria |
 | :---- | ----: | ----: | :---- |
@@ -176,7 +176,7 @@ Además, se estudió una política alternativa de selección de canciones de pop
 
 El umbral alternativo detecta más casos de popularidad alta, **a costa de un mayor número de falsos positivos**. Esta opción puede interesar en tareas de cribado inicial, pero no equivale automáticamente a una mejora global del clasificador.
 
-![Random Forest: Multiclase](images/matrices.png)
+![Random Forest: Multiclase](images/modelos_clasificacion/matriz_confusion_multiclase.png)
 
 Comportamiento base (Original — argmax): La diagonal principal concentra la mayor proporción de aciertos, destacando especialmente en las clases Baja (5.424 aciertos) y Media (4.807 aciertos). La mayoría de los errores ocurre entre categorías adyacentes —por ejemplo, canciones de popularidad Media clasificadas como Baja (1.246 casos) o Alta (977 casos), y canciones de clase Alta subestimadas como Media (1.082 casos)—, algo esperable al discretizar una variable continua. Las confusiones extremas entre Baja y Alta (427 y 596 casos, respectivamente) se mantienen relativamente acotadas.
 
@@ -188,7 +188,7 @@ Compensación entre clases: Esta mayor cobertura sobre la clase Alta se obtiene 
 
 #### Árbol elegido para producción
 
-![Matriz del árbol optimizado en las 17.949 pistas de prueba](images/arbol_optimizado.png)
+![Matriz del árbol optimizado en las 17.949 pistas de prueba](images/modelos_clasificacion/matriz_confusion_arbol_base_vs_optimizado.png)
 
 Entre las 4.242 pistas realmente altas, el árbol acierta 2.106. Asigna 1.472 a media y 664 a baja. Entre las 3.586 selecciones, 1.480 son falsas alertas.
 
@@ -213,7 +213,7 @@ Se entrenaron modelos para estimar directamente `popularity` entre 0 y 100\. Se 
 | HistGradientBoosting base | 11,78 | 0,3707 |
 | **HistGradientBoosting optimizado** | **11,15** | **0,4030** |
 
-![Comparación de modelos de regresión](images/regresion.png)
+![Comparación de modelos de regresión](images/modelos_regresion/comparativa_metricas_regresion.png)
 
 **HistGradientBoosting**, ensamble basado en boosting, alcanza el MAE más bajo y el R² más alto entre las alternativas registradas. Frente a `DummyRegressor`, reduce el MAE en aproximadamente **5,97 puntos**.
 
@@ -320,6 +320,47 @@ Las predicciones deben usarse como **apoyo para análisis humano**, no como crit
 
 ## 12\. Organización y ejecución del repositorio
 
+### Estructura actual
+
+```text
+Ev3-ml-spotify/
+│
+├── README.md                      # Documentación técnica general del proyecto.
+├── .gitattributes                 # Configuración de Git LFS.
+│
+├── data/                          # Datos y resultados experimentales.
+│   ├── raw/                       # Dataset original sin modificaciones.
+│   ├── processed/                 # Datos depurados y conjuntos de entrenamiento y prueba.
+│   ├── segmentation/              # Variables acústicas, centroides, métricas y perfiles K-Means.
+│   ├── clasificacion/             # Métricas, validación cruzada y escenarios de clasificación.
+│   └── regression/                # Métricas, predicciones, validación y análisis de errores.
+│
+├── images/                        # Evidencias visuales del análisis y modelado.
+│   ├── extras/                    # Infografías ejecutivas y matriz de responsabilidades.
+│   ├── modelo_segmentacion/       # Gráficos de K-Means, PCA y caracterización de clusters.
+│   ├── modelos_clasificacion/     # Matrices de confusión, comparaciones y curvas de evaluación.
+│   └── modelos_regresion/         # Comparativas, árboles, residuos e importancia de variables.
+│
+├── models/                        # Modelos entrenados y artefactos serializados.
+│   │
+│   ├── Segmentacion_modelo/       # Modelo K-Means, preprocesador y transformadores PCA.
+│   │
+│   ├── Clasificacion_modelos/     # Modelos de clasificación base y optimizados.
+│   │   ├── Clasificacion_decision_tree/   # Árboles de decisión multiclase.
+│   │   └── Clasificacion_RandomForest/    # Ensambles Random Forest.
+│   │
+│   └── Regresion_modelos/         # Pipelines y configuraciones de regresión.
+│       ├── decision_tree/         # Árbol de regresión optimizado e hiperparámetros.
+│       └── histgradient_boosting/ # Modelo de boosting optimizado e hiperparámetros.
+│
+├── notebooks/                     # Desarrollo analítico y experimental en Jupyter.
+│   ├── Spotify_EFT.ipynb
+│
+└── reports/                       # Documentación y entregables del proyecto.
+    ├── Informe_Machine_Learning.md
+    └── Defensa_Spotify_EFT_v2.pptx
+```
+
 1. Descomprimir el proyecto y abrir [Spotify\_EFT.ipynb](http://Spotify_EFT.ipynb) en Google Colab o Jupyter.  
 2. En Colab, ejecutar **Entorno de ejecución → Ejecutar todas**. El cuaderno busca `Spotify_Tracks_Dataset.csv` en el directorio de trabajo o en `data/`. Si no está, intenta descargar la versión documentada desde GitHub y comprueba su hash. Para trabajar sin esa descarga, copiar el CSV incluido al directorio de trabajo del entorno.  
 3. Para Jupyter local, instalar las dependencias en un entorno Python 3.12 con `python -m pip install jupyter scikit-learn==1.6.1 "pandas<3" numpy matplotlib seaborn requests joblib`. Abrir Jupyter desde la carpeta del proyecto y ejecutar desde la primera celda.  
@@ -334,6 +375,7 @@ Las carpetas `data/` e `images/` contienen el CSV y las figuras del informe. La 
 | Diego Améstica | EDA, ingeniería de atributos y segmentación con K-Means y PCA. |
 | Gino Andrades | EDA, pipelines de regresión, optimización y diagnóstico de residuos. |
 | Agustín Cáceres | EDA, clasificación estratificada, comparación de árboles y evaluación de la clase alta. |
+![Matriz de responsabilidades del equipo](images/extras/matriz_de_responsabilidades.png)
 
 ## 14\. Trazabilidad y mejoras futuras
 
